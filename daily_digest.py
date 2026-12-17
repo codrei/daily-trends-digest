@@ -119,13 +119,19 @@ def call_gemini(prompt: str) -> str:
     )
     for attempt in range(1, 4):
         try:
-            with urllib.request.urlopen(request, timeout=60) as response:
+            with urllib.request.urlopen(request, timeout=90) as response:
                 return json.load(response)["candidates"][0]["content"]["parts"][0]["text"]
         except urllib.error.HTTPError as error:
             if error.code in (429, 500, 503) and attempt < 3:   # busy: wait and try again
                 time.sleep(5 * attempt)
                 continue
             sys.exit(f"Gemini returned HTTP {error.code}: {error.read().decode()[:300]}")
+        except (TimeoutError, urllib.error.URLError) as error:   # no answer in time, or the network dropped
+            if attempt < 3:
+                print(f"Gemini did not answer ({error}), trying again", file=sys.stderr)
+                time.sleep(5)
+                continue
+            sys.exit(f"Gemini did not answer after 3 tries: {error}. Run it again in a few minutes.")
 
 
 def write_digest(items: list[dict], call_model=call_gemini, today=None) -> str:

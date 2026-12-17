@@ -41,7 +41,7 @@ The computer has to be on at that time.
 - It covers technology only. To use another industry, change `INDUSTRY` and the five addresses in `FEEDS`.
 - The model picks from titles and short summaries, not the full articles, so it can miss why a story matters.
 - Two sites often cover the same story, and nothing removes the duplicate yet. The prompt only forbids picking the same story number twice.
-- It uses Gemini's free tier, so it can fail with a quota error (HTTP 429) when the free limit is reached. The script retries a busy model twice, then prints the error and stops.
+- It uses Gemini's free tier, so it can fail with a quota error (HTTP 429) when the free limit is reached. The script retries a busy or slow model twice (a call that gets no answer in 90 seconds counts as slow), then prints the error and stops.
 
 ## Files
 

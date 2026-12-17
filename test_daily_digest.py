@@ -1,6 +1,9 @@
+import io
 import json
+import os
 import unittest
 import urllib.error
+from unittest import mock
 from datetime import datetime, timezone
 
 import daily_digest as d
@@ -61,6 +64,16 @@ class DigestTests(unittest.TestCase):
     def test_too_few_bullets_is_an_error_not_a_short_digest(self):
         with self.assertRaises(ValueError):
             d.write_digest([story(n) for n in range(1, 9)], lambda prompt: picks([1, 2, 3]))
+
+    def test_a_slow_gemini_is_retried_then_gives_up_with_a_clear_message(self):
+        reply = io.BytesIO(json.dumps({"candidates": [{"content": {"parts": [{"text": "[]"}]}}]}).encode())
+        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "k"}), mock.patch("daily_digest.time.sleep"):
+            with mock.patch("daily_digest.urllib.request.urlopen", side_effect=[TimeoutError("slow"), TimeoutError("slow"), reply]):
+                self.assertEqual(d.call_gemini("hi"), "[]")                  # two timeouts, then it works
+            with mock.patch("daily_digest.urllib.request.urlopen", side_effect=TimeoutError("slow")):
+                with self.assertRaises(SystemExit) as stop:
+                    d.call_gemini("hi")
+        self.assertIn("did not answer after 3 tries", str(stop.exception))
 
 
 if __name__ == "__main__":
