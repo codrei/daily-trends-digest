@@ -2,7 +2,7 @@
 
 A small Python script that reads 5 technology news feeds (TechCrunch, The Verge, Ars Technica, Wired, Engadget), asks an AI model (Gemini) to pick the 5 stories a tech brand could react to today, and writes a 5-bullet digest. Each bullet has a one-sentence summary, a post idea and the source link. Standard library only, no packages to install.
 
-Built with AI assistance (Claude).
+Built with AI assistance (Claude). I ran it against the real Gemini API; the digest from that run is in `digests/`.
 
 ## Run it
 
